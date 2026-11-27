@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACM 战士 · 54 张牌魔术编码动画图解</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted-fg: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(37, 99, 235, 0.10);
+      --secondary: #f1f5f9;
+      --secondary-fg: #1e293b;
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.12);
+      --rose: #e11d48;
+      --rose-soft: rgba(225, 29, 72, 0.12);
+      --sky: #0284c7;
+      --sky-soft: rgba(2, 132, 199, 0.12);
+      --violet: #7c3aed;
+      --violet-soft: rgba(124, 58, 237, 0.12);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-muted: #1e293b;
+      --border: #273449;
+      --fg: #f1f5f9;
+      --muted-fg: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(59, 130, 246, 0.15);
+      --secondary: #1e293b;
+      --secondary-fg: #e2e8f0;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --rose: #fb7185;
+      --rose-soft: rgba(251, 113, 133, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 16px 36px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .title-row h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .pill-tag {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 10px;
+      border-radius: 9999px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border: 1px solid var(--border);
+    }
+    .subtitle { margin: 4px 0 0; font-size: 12.5px; color: var(--muted-fg); }
+    .subtitle strong { color: var(--fg); }
+
+    /* Buttons */
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: all 0.18s ease;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      padding: 6px 12px;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.96); }
+    [data-theme="dark"] button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-secondary { background: var(--secondary); color: var(--secondary-fg); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted-fg); }
+    .btn-ghost:hover:not(:disabled) { color: var(--fg); background: var(--secondary); }
+    .btn-link {
+      background: transparent;
+      border: none;
+      padding: 0 2px;
+      color: var(--primary);
+      text-decoration: underline;
+      font-weight: 600;
+      font-size: inherit;
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Custom Picker */
+    .picker-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .picker-paste-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+    .text-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+    .picker-grid { display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; padding-right: 4px; }
+    .picker-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .picker-suit-label { width: 58px; font-size: 12px; font-weight: 600; color: var(--muted-fg); }
+    .pick-chip {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+    .pick-chip.selected {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Toolbar: Case Tabs + Playback */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+    }
+    .case-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .case-tab {
+      background: var(--bg);
+      color: var(--muted-fg);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      font-size: 12.5px;
+    }
+    .case-tab.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 760px) {
+      .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .step-pill {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .step-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .step-pill-top { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+    .step-pill-sub { font-size: 12px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .step-dot { width: 8px; height: 8px; border-radius: 9999px; background: var(--border); flex-shrink: 0; }
+    .step-dot.done { background: var(--emerald); }
+    .step-dot.active { background: var(--primary); animation: pulseRing 1.8s ease-in-out infinite; }
+
+    /* Main 2-column Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+    .col-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Narration Box */
+    .narration-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .case-badge { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 35%, transparent); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); border: 1px solid color-mix(in srgb, var(--sky) 35%, transparent); }
+    .badge-violet { background: var(--violet-soft); color: var(--violet); border: 1px solid color-mix(in srgb, var(--violet) 35%, transparent); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid color-mix(in srgb, var(--emerald) 35%, transparent); }
+    .step-counter { font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted-fg); }
+    .narration-title { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+    .narration-desc { margin: 0; font-size: 13.5px; color: var(--muted-fg); line-height: 1.6; }
+    .narration-desc strong { color: var(--fg); }
+    .hint-box {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      background: var(--secondary);
+      color: var(--secondary-fg);
+      border: 1px solid var(--border);
+    }
+
+    /* Card Stage */
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .section-label { font-size: 12px; font-weight: 600; color: var(--muted-fg); letter-spacing: 0.03em; }
+    .cards-fan {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 128px;
+      padding: 8px 0;
+    }
+
+    /* Playing Card Component */
+    .playing-card {
+      position: relative;
+      user-select: none;
+      width: 84px;
+      height: 118px;
+      border-radius: 12px;
+      padding: 8px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .playing-card.sm { width: 58px; height: 82px; border-radius: 8px; padding: 6px; }
+    .playing-card.clickable { cursor: pointer; }
+    .playing-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .playing-card.hl-primary { border-color: var(--primary); border-width: 2px; box-shadow: 0 0 0 3px var(--primary-soft); }
+    .playing-card.hl-amber { border-color: var(--amber); border-width: 2px; box-shadow: 0 0 0 3px var(--amber-soft); }
+    .playing-card.hl-emerald { border-color: var(--emerald); border-width: 2px; box-shadow: 0 0 0 3px var(--emerald-soft); }
+    .playing-card.facedown { background: var(--secondary); border-color: var(--primary); }
+    .facedown-inner {
+      width: 100%; height: 100%;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      color: var(--muted-fg); font-size: 12px; font-weight: 600;
+    }
+    .card-corner { display: flex; flex-direction: column; line-height: 1.05; font-weight: 700; font-size: 14px; }
+    .playing-card.sm .card-corner { font-size: 12px; }
+    .card-corner.bottom { align-items: flex-end; transform: rotate(180deg); }
+    .card-center { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 28px; line-height: 1; }
+    .playing-card.sm .card-center { font-size: 20px; }
+    .suit-red { color: var(--rose); }
+    .suit-dark { color: var(--fg); }
+    .joker-label { font-size: 12px; font-weight: 800; color: var(--primary); letter-spacing: -0.02em; }
+    .card-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--primary);
+      color: var(--primary-fg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Table Split Section */
+    .divider-top { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--border); }
+    .table-layout {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+    .hidden-vault {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1.5px dashed var(--border);
+      min-width: 120px;
+    }
+    .table-arrow { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 12px; color: var(--muted-fg); }
+    .shown-area { flex: 1; min-width: 280px; }
+    .shown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .shown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .slot-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .slot-idx { font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; color: var(--muted-fg); }
+    .slot-note { font-size: 12px; color: var(--muted-fg); text-align: center; }
+
+    /* Decode Steps */
+    .decode-list { display: flex; flex-direction: column; gap: 8px; }
+    .decode-item {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      line-height: 1.55;
+    }
+    .decode-item.warn { background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+    .result-bar {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .verify-pill { font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 8px; }
+    .verify-ok { background: var(--emerald-soft); color: var(--emerald); border: 1px solid color-mix(in srgb, var(--emerald) 35%, transparent); }
+    .verify-fail { background: var(--rose-soft); color: var(--rose); border: 1px solid color-mix(in srgb, var(--rose) 35%, transparent); }
+
+    /* Protocol I/O Bar */
+    .io-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-muted);
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .io-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .io-key { color: var(--muted-fg); min-width: 112px; }
+
+    /* Right Panel Visualizers */
+    .gadget-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .gadget-head h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .gadget-sub { font-size: 12px; color: var(--muted-fg); }
+
+    .perm-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    @media (max-width: 480px) { .perm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .perm-cell {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted-fg);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .perm-cell.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+
+    .surj-slot-box {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin-top: 8px;
+    }
+    .surj-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 6px; }
+    .surj-cell {
+      padding: 5px 2px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .surj-cell.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 700; }
+    .surj-cell.spare { background: var(--secondary); color: var(--muted-fg); border-color: transparent; opacity: 0.55; }
+
+    .tree-branch {
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted-fg);
+      font-size: 12px;
+      opacity: 0.8;
+    }
+    .tree-branch.preview { background: var(--secondary); color: var(--fg); opacity: 1; }
+    .tree-branch.active { background: var(--primary-soft); border-color: var(--primary); color: var(--fg); opacity: 1; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--secondary);
+      color: var(--fg);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.94); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.15); opacity: 1; }
+    }
+    .card-enter { animation: popIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <div class="title-row">
+          <h1>ACM 战士 · 54 张牌魔术编码动画图解</h1>
+          <span class="pill-tag">52 普通牌 + 2 张相同 JOKER</span>
+        </div>
+        <p class="subtitle">
+          <strong>llk</strong> 抽 5 张 →
+          <strong>hanbooks</strong> 藏起 1 张并按顺序摆出 4 张 →
+          <strong>Cd5</strong> 仅凭这 4 张牌面与顺序唯一还原底牌
+        </p>
+      </div>
+      <div class="btn-group">
+        <button id="btn-random" class="btn-secondary">🎲 随机发 5 张</button>
+        <button id="btn-custom-toggle" class="btn-secondary">🃏 自选 / 粘贴输入</button>
+        <button id="btn-peek" class="btn-secondary">👁️ 偷看暗牌：关</button>
+        <button id="btn-theme" class="btn-secondary" title="切换浅色/深色主题">🌙 深色</button>
+      </div>
+    </header>
+
+    <!-- Custom Picker Drawer -->
+    <section id="custom-picker" class="panel hidden">
+      <div class="picker-header">
+        <div style="font-size:12.5px;">
+          <strong>自定义 5 张手牌</strong>
+          <span style="color:var(--muted-fg);margin-left:8px;">已选 <strong id="picker-count" style="color:var(--primary);">0</strong> / 5 张</span>
+        </div>
+        <div class="btn-group">
+          <button id="btn-picker-clear">清空</button>
+          <button id="btn-picker-apply" class="btn-primary" disabled>应用并演示</button>
+          <button id="btn-picker-close" class="btn-ghost">收起</button>
+        </div>
+      </div>
+
+      <div class="picker-paste-row">
+        <span style="font-size:12px;color:var(--muted-fg);">快捷输入样例：</span>
+        <input id="paste-input" class="text-input" type="text" placeholder="例如: SA H2 D3 C4 S5 或 JOKER JOKER SA H7 DQ" />
+        <button id="btn-paste-apply" class="btn-secondary">解析并演示</button>
+        <span id="paste-err" style="font-size:12px;color:var(--rose);"></span>
+      </div>
+
+      <div id="picker-grid" class="picker-grid"></div>
+    </section>
+
+    <!-- Case Tabs & Playback -->
+    <section class="panel toolbar">
+      <div class="case-tabs" id="case-tabs">
+        <button data-case="TWO_JOKERS" class="case-tab">① 两张王</button>
+        <button data-case="NO_JOKER" class="case-tab">② 没有王（抽屉原理）</button>
+        <button data-case="ONE_JOKER_REPEAT" class="case-tab">③A 一张王 + 有同花（碰撞）</button>
+        <button data-case="ONE_JOKER_DISTINCT" class="case-tab">③B 一张王 + 四花色各异（满射）</button>
+      </div>
+      <div class="btn-group">
+        <button id="btn-prev">⏮ 上一步</button>
+        <button id="btn-play" class="btn-primary" style="min-width:86px;">▶ 播放</button>
+        <button id="btn-next">下一步 ⏭</button>
+        <button id="btn-speed" style="font-family:monospace;color:var(--muted-fg);">1.0x</button>
+      </div>
+    </section>
+
+    <!-- 5-Step Stepper -->
+    <section class="stepper" id="stepper">
+      <button data-step="0" class="step-pill">
+        <div class="step-pill-top"><span>1. 抽 5 张牌</span><span class="step-dot"></span></div>
+        <div class="step-pill-sub">判断属于哪种情况</div>
+      </button>
+      <button data-step="1" class="step-pill">
+        <div class="step-pill-top"><span>2. 选牌编码</span><span class="step-dot"></span></div>
+        <div class="step-pill-sub">hanbooks 定策略</div>
+      </button>
+      <button data-step="2" class="step-pill">
+        <div class="step-pill-top"><span>3. 藏牌摆阵</span><span class="step-dot"></span></div>
+        <div class="step-pill-sub">1 暗 + 4 明顺序</div>
+      </button>
+      <button data-step="3" class="step-pill">
+        <div class="step-pill-top"><span>4. Cd5 解码</span><span class="step-dot"></span></div>
+        <div class="step-pill-sub">按规则反推暗牌</div>
+      </button>
+      <button data-step="4" class="step-pill">
+        <div class="step-pill-top"><span>5. 揭晓验证</span><span class="step-dot"></span></div>
+        <div class="step-pill-sub">核对底牌一致</div>
+      </button>
+    </section>
+
+    <!-- Main Content -->
+    <div class="main-grid">
+
+      <!-- Left Column -->
+      <div class="col-stack">
+        <!-- Narration -->
+        <div class="panel">
+          <div class="narration-top">
+            <span id="case-badge" class="case-badge"></span>
+            <span id="step-indicator" class="step-counter">Step 1 / 5</span>
+          </div>
+          <h2 id="narration-title" class="narration-title"></h2>
+          <p id="narration-desc" class="narration-desc"></p>
+          <div id="interactive-hint" class="hint-box hidden"></div>
+        </div>
+
+        <!-- Card Table -->
+        <div class="panel">
+          <div id="stage-hand-section">
+            <div class="section-head">
+              <span id="hand-label" class="section-label">抽出的 5 张牌</span>
+              <span id="hand-sublabel" class="section-label"></span>
+            </div>
+            <div id="hand-cards" class="cards-fan"></div>
+          </div>
+
+          <div id="stage-table-section" class="hidden">
+            <div class="table-layout">
+              <div class="hidden-vault">
+                <span style="font-size:12px;font-weight:600;color:var(--muted-fg);">🔒 藏起的暗牌</span>
+                <div id="hidden-slot"></div>
+                <span id="hidden-caption" style="font-size:12px;color:var(--muted-fg);"></span>
+              </div>
+
+              <div class="table-arrow">
+                <span style="font-size:18px;">→</span>
+                <span>展示 4 张</span>
+              </div>
+
+              <div class="shown-area">
+                <div class="section-head" style="margin-bottom:8px;">
+                  <span style="font-size:12px;color:var(--muted-fg);">hanbooks 摆放的 4 个位置（Cd5 唯一可见）</span>
+                  <span id="order-rule-tag" style="font-size:12px;font-family:monospace;color:var(--primary);font-weight:600;"></span>
+                </div>
+                <div id="shown-slots" class="shown-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="stage-decode-section" class="divider-top hidden">
+            <div class="section-head">
+              <span style="font-size:12.5px;font-weight:700;color:var(--primary);">🧠 Cd5 推理过程</span>
+              <span id="decode-status-badge" class="case-badge" style="background:var(--primary);color:var(--primary-fg);"></span>
+            </div>
+            <div id="decode-steps-list" class="decode-list"></div>
+            <div id="decode-result-bar" class="result-bar hidden">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span style="font-size:12.5px;font-weight:700;">Cd5 最终作答：</span>
+                <div id="cd5-guess-pill"></div>
+              </div>
+              <div id="verify-badge" class="verify-pill hidden"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Protocol I/O Mirror + Order Legend -->
+        <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:12px;color:var(--muted-fg);">
+            <strong style="color:var(--fg);">约定全序（用于比较 3 张牌大小）：</strong>
+            花色 <code>♣ &lt; ♦ &lt; ♥ &lt; ♠</code>，同花色按点数 <code>A(1) &lt; 2 &lt; … &lt; K(13)</code>
+          </div>
+          <div class="io-box" id="io-mirror"></div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div class="col-stack">
+        <div class="panel">
+          <div class="gadget-head">
+            <h3 id="gadget-title">数学原理图解</h3>
+            <span id="gadget-subtitle" class="gadget-sub"></span>
+          </div>
+          <div id="gadget-body"></div>
+        </div>
+
+        <div class="panel">
+          <div class="gadget-head">
+            <h3>Cd5 统一判别树（4 种情况零冲突）</h3>
+            <span class="gadget-sub">实时高亮</span>
+          </div>
+          <div id="decision-tree" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Core Card Model & Exact Encoding/Decoding Protocol
+    // =========================================================================
+    const SUITS = [
+      { id: 'C', symbol: '♣', name: '梅花', order: 0, isRed: false },
+      { id: 'D', symbol: '♦', name: '方块', order: 1, isRed: true },
+      { id: 'H', symbol: '♥', name: '红桃', order: 2, isRed: true },
+      { id: 'S', symbol: '♠', name: '黑桃', order: 3, isRed: false },
+    ];
+    const SUIT_MAP = Object.fromEntries(SUITS.map(s => [s.id, s]));
+
+    const RANK_LABELS = {
+      1: 'A', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7',
+      8: '8', 9: '9', 10: '10', 11: 'J', 12: 'Q', 13: 'K'
+    };
+
+    const PERMS_3 = [
+      [0, 1, 2],
+      [0, 2, 1],
+      [1, 0, 2],
+      [1, 2, 0],
+      [2, 0, 1],
+      [2, 1, 0],
+    ];
+    const PERM_LABELS = ['小 · 中 · 大', '小 · 大 · 中', '中 · 小 · 大', '中 · 大 · 小', '大 · 小 · 中', '大 · 中 · 小'];
+
+    function makeCard(suit, rank, uid) {
+      if (suit === 'JOKER') {
+        return { isJoker: true, suit: 'JOKER', rank: 0, key: 'JOKER', uid: uid || 'J1' };
+      }
+      return { isJoker: false, suit, rank, key: `${suit}-${rank}`, uid: uid || `${suit}-${rank}` };
+    }
+
+    function cardValue(c) {
+      if (c.isJoker) return 999;
+      return SUIT_MAP[c.suit].order * 13 + c.rank;
+    }
+
+    function cardLabel(c) {
+      if (c.isJoker) return 'JOKER';
+      return `${SUIT_MAP[c.suit].symbol}${RANK_LABELS[c.rank]}`;
+    }
+
+    function cardProtocolStr(c) {
+      if (c.isJoker) return 'JOKER';
+      return `${c.suit}${RANK_LABELS[c.rank]}`;
+    }
+
+    function cardFullLabel(c) {
+      if (c.isJoker) return 'JOKER（王）';
+      return `${SUIT_MAP[c.suit].name}${RANK_LABELS[c.rank]} (${c.rank}点 / ${cardProtocolStr(c)})`;
+    }
+
+    function sameCardIdentity(a, b) {
+      if (a.isJoker && b.isJoker) return true;
+      if (a.isJoker !== b.isJoker) return false;
+      return a.suit === b.suit && a.rank === b.rank;
+    }
+
+    function buildFullDeck() {
+      const deck = [];
+      for (const s of SUITS) {
+        for (let r = 1; r <= 13; r++) {
+          deck.push(makeCard(s.id, r, `${s.id}-${r}`));
+        }
+      }
+      deck.push(makeCard('JOKER', 0, 'JOKER-1'));
+      deck.push(makeCard('JOKER', 0, 'JOKER-2'));
+      return deck;
+    }
+
+    function parseHandString(str) {
+      const tokens = str.trim().toUpperCase().split(/[\s,，]+/).filter(Boolean);
+      if (tokens.length !== 5) return { err: `需要恰好 5 张牌，当前识别到 ${tokens.length} 张` };
+      let jokerCount = 0;
+      const seen = new Set();
+      const cards = [];
+      for (const t of tokens) {
+        if (t === 'JOKER') {
+          jokerCount++;
+          if (jokerCount > 2) return { err: '一副牌最多只有 2 张 JOKER' };
+          cards.push(makeCard('JOKER', 0, `JOKER-${jokerCount}`));
+          continue;
+        }
+        const m = t.match(/^([SHDC])(A|J|Q|K|10|[1-9]|1[1-3])$/);
+        if (!m) return { err: `无法识别牌面: "${t}"（格式如 SA, H10, DQ, CK, JOKER）` };
+        const suit = m[1];
+        const rStr = m[2];
+        const rankMap = { A: 1, J: 11, Q: 12, K: 13 };
+        const rank = rankMap[rStr] || Number(rStr);
+        const uid = `${suit}-${rank}`;
+        if (seen.has(uid)) return { err: `普通牌重复: ${t}` };
+        seen.add(uid);
+        cards.push(makeCard(suit, rank, uid));
+      }
+      return { cards };
+    }
+
+    function classifyHand(cards) {
+      const jokers = cards.filter(c => c.isJoker);
+      const normals = cards.filter(c => !c.isJoker);
+      if (jokers.length === 2) return 'TWO_JOKERS';
+      if (jokers.length === 0) return 'NO_JOKER';
+      const seenSuits = new Set(normals.map(c => c.suit));
+      return seenSuits.size < 4 ? 'ONE_JOKER_REPEAT' : 'ONE_JOKER_DISTINCT';
+    }
+
+    function findBestSameSuitPair(normals) {
+      const pairs = [];
+      for (let i = 0; i < normals.length; i++) {
+        for (let j = i + 1; j < normals.length; j++) {
+          if (normals[i].suit === normals[j].suit) {
+            const c1 = normals[i], c2 = normals[j];
+            const d12 = (c2.rank - c1.rank + 13) % 13;
+            const d21 = 13 - d12;
+            if (d12 <= 6) pairs.push({ A: c1, B: c2, d: d12, otherD: d21 });
+            else pairs.push({ A: c2, B: c1, d: d21, otherD: d12 });
+          }
+        }
+      }
+      return pairs;
+    }
+
+    function encode3CardsByD(threeNormals, d) {
+      const sorted = [...threeNormals].sort((a, b) => cardValue(a) - cardValue(b));
+      const perm = PERMS_3[d - 1];
+      return { sorted, perm, arranged: perm.map(idx => sorted[idx]) };
+    }
+
+    function decodePerm3(threeNormals) {
+      const sorted = [...threeNormals].sort((a, b) => cardValue(a) - cardValue(b));
+      const idxOrder = threeNormals.map(c => sorted.findIndex(s => s.uid === c.uid));
+      const permIndex = PERMS_3.findIndex(p => p[0] === idxOrder[0] && p[1] === idxOrder[1] && p[2] === idxOrder[2]);
+      return { sorted, idxOrder, d: permIndex + 1 };
+    }
+
+    function encodeHand(cards, optionIdx = 0) {
+      const caseType = classifyHand(cards);
+      const jokers = cards.filter(c => c.isJoker);
+      const normals = cards.filter(c => !c.isJoker);
+
+      if (caseType === 'TWO_JOKERS') {
+        const hidden = jokers[1];
+        const sortedNormals = [...normals].sort((a, b) => cardValue(a) - cardValue(b));
+        const shown = [jokers[0], ...sortedNormals];
+        return {
+          caseType, hidden, shown,
+          meta: { orderTag: '首位 = JOKER' }
+        };
+      }
+
+      if (caseType === 'NO_JOKER') {
+        const pairs = findBestSameSuitPair(normals);
+        const chosen = pairs[optionIdx % pairs.length];
+        const rest = normals.filter(c => c.uid !== chosen.A.uid && c.uid !== chosen.B.uid);
+        const enc = encode3CardsByD(rest, chosen.d);
+        const shown = [chosen.A, ...enc.arranged];
+        return {
+          caseType, hidden: chosen.B, shown,
+          meta: {
+            pairs, chosenPairIdx: optionIdx % pairs.length,
+            A: chosen.A, B: chosen.B, d: chosen.d, otherD: chosen.otherD,
+            sorted3: enc.sorted, perm: enc.perm,
+            orderTag: `A + (${PERM_LABELS[chosen.d - 1]}) ⇒ d=${chosen.d}`
+          }
+        };
+      }
+
+      if (caseType === 'ONE_JOKER_REPEAT') {
+        const pairs = findBestSameSuitPair(normals);
+        const chosen = pairs[optionIdx % pairs.length];
+        const rest = normals.filter(c => c.uid !== chosen.A.uid);
+        const enc = encode3CardsByD(rest, chosen.d);
+        const shown = [chosen.A, ...enc.arranged];
+        return {
+          caseType, hidden: jokers[0], shown,
+          meta: {
+            pairs, chosenPairIdx: optionIdx % pairs.length,
+            A: chosen.A, B: chosen.B, d: chosen.d, otherD: chosen.otherD,
+            sorted3: enc.sorted, perm: enc.perm,
+            orderTag: `藏王！让 B=${cardLabel(chosen.B)} 留在后 3 张`
+          }
+        };
+      }
+
+      const sortedNormals = [...normals].sort((a, b) => cardValue(a) - cardValue(b));
+      const hiddenIdx = optionIdx % 4;
+      const hidden = sortedNormals[hiddenIdx];
+      const rest3 = sortedNormals.filter((_, idx) => idx !== hiddenIdx);
+
+      const code = hidden.rank;
+      const jokerSlotIdx = Math.floor((code - 1) / 6) + 1;
+      const permIdx = ((code - 1) % 6) + 1;
+      const enc = encode3CardsByD(rest3, permIdx);
+
+      const shown = new Array(4);
+      shown[jokerSlotIdx] = jokers[0];
+      let ptr = 0;
+      for (let i = 0; i < 4; i++) {
+        if (i !== jokerSlotIdx) shown[i] = enc.arranged[ptr++];
+      }
+
+      return {
+        caseType, hidden, shown,
+        meta: {
+          hiddenIdx, sortedNormals,
+          jokerSlot1Based: jokerSlotIdx + 1,
+          permIdx, code, sorted3: enc.sorted, perm: enc.perm,
+          orderTag: `王在[${jokerSlotIdx + 1}] · 3!排第${permIdx} ⇒ ${code}点`
+        }
+      };
+    }
+
+    function decodeShown(shown) {
+      const steps = [];
+      if (shown[0].isJoker) {
+        steps.push({ text: `检查第 [1] 位：发现是 <strong>JOKER</strong>！` });
+        steps.push({ text: `根据协议，仅「两张王」情况会把王放在第 [1] 位（一张王异花时王必在 [2..4] 位）。` });
+        const guess = makeCard('JOKER', 0, 'GUESS');
+        steps.push({ text: `结论：暗牌一定是另一张 <strong>JOKER（王）</strong>。` });
+        return { branch: 'TWO_JOKERS', steps, guess };
+      }
+
+      const jokerIdx = shown.findIndex(c => c.isJoker);
+      if (jokerIdx > 0) {
+        const normals3 = shown.filter(c => !c.isJoker);
+        const presentSuits = new Set(normals3.map(c => c.suit));
+        const missingSuitObj = SUITS.find(s => !presentSuits.has(s.id));
+        const permDec = decodePerm3(normals3);
+        const jokerPos1Based = jokerIdx + 1;
+        const rank = (jokerPos1Based - 2) * 6 + permDec.d;
+        const guess = makeCard(missingSuitObj.id, rank, 'GUESS');
+
+        steps.push({ text: `第 [1] 位不是王，但在第 <strong>[${jokerPos1Based}]</strong> 位看到 JOKER，且其余 3 张花色各不相同。` });
+        steps.push({ text: `判定花色：展示花色为 ${normals3.map(c => SUIT_MAP[c.suit].symbol).join('、')}，缺失花色为 <strong>${missingSuitObj.name} (${missingSuitObj.symbol})</strong>。` });
+        steps.push({ text: `判定点数：王在第 [${jokerPos1Based}] 位 (基数 ${(jokerPos1Based - 2) * 6}) + 3 张相对顺序 <strong>${PERM_LABELS[permDec.d - 1]}</strong> (第 ${permDec.d} 种) ⇒ 点数 = ${(jokerPos1Based - 2) * 6} + ${permDec.d} = <strong>${rank} (${RANK_LABELS[rank]})</strong>。` });
+        steps.push({ text: `结论：暗牌为 <strong>${cardFullLabel(guess)}</strong>。` });
+        return { branch: 'ONE_JOKER_DISTINCT', steps, guess, missingSuitObj, jokerPos1Based, permDec, rank };
+      }
+
+      const A = shown[0];
+      const rest3 = shown.slice(1);
+      const permDec = decodePerm3(rest3);
+      const targetRank = 1 + ((A.rank - 1 + permDec.d) % 13);
+      const candidateB = makeCard(A.suit, targetRank, 'CAND');
+      const collision = rest3.some(c => c.suit === candidateB.suit && c.rank === candidateB.rank);
+
+      steps.push({ text: `4 张全为普通牌（无王），执行标准环解码：基准牌 A = <strong>${cardLabel(A)}</strong>。` });
+      steps.push({ text: `后 3 张顺序为 <strong>${PERM_LABELS[permDec.d - 1]}</strong> ⇒ 顺时针距离 <strong>d = ${permDec.d}</strong>。` });
+      steps.push({ text: `计算候选牌 B' = ${cardLabel(A)} + ${permDec.d} (mod 13 环) = <strong>${cardLabel(candidateB)}</strong>。` });
+
+      if (collision) {
+        steps.push({ warn: true, text: `⚡ 发现碰撞：<strong>${cardLabel(candidateB)}</strong> 已经出现在后 3 张展示牌中！` });
+        steps.push({ text: `普通牌每张唯一，B' 不可能是暗牌 ⇒ 说明 hanbooks 故意藏了 <strong>JOKER</strong> 触发碰撞！` });
+        const guess = makeCard('JOKER', 0, 'GUESS');
+        return { branch: 'ONE_JOKER_REPEAT', steps, guess, A, d: permDec.d, candidateB, collision: true };
+      } else {
+        steps.push({ text: `检查后 3 张展示牌：未出现 <strong>${cardLabel(candidateB)}</strong>，无碰撞。` });
+        steps.push({ text: `结论：手牌中原本没有王，暗牌就是 <strong>${cardFullLabel(candidateB)}</strong>。` });
+        return { branch: 'NO_JOKER', steps, guess: candidateB, A, d: permDec.d, candidateB, collision: false };
+      }
+    }
+
+    // =========================================================================
+    // 2. Presets & App State
+    // =========================================================================
+    const PRESETS = {
+      TWO_JOKERS: [
+        makeCard('JOKER', 0, 'JOKER-1'),
+        makeCard('JOKER', 0, 'JOKER-2'),
+        makeCard('S', 1, 'S-1'),
+        makeCard('H', 7, 'H-7'),
+        makeCard('D', 12, 'D-12')
+      ],
+      NO_JOKER: [
+        makeCard('H', 10, 'H-10'),
+        makeCard('H', 3, 'H-3'),
+        makeCard('S', 13, 'S-13'),
+        makeCard('C', 5, 'C-5'),
+        makeCard('D', 8, 'D-8')
+      ],
+      ONE_JOKER_REPEAT: [
+        makeCard('JOKER', 0, 'JOKER-1'),
+        makeCard('S', 11, 'S-11'),
+        makeCard('S', 2, 'S-2'),
+        makeCard('H', 6, 'H-6'),
+        makeCard('C', 9, 'C-9')
+      ],
+      ONE_JOKER_DISTINCT: [
+        makeCard('JOKER', 0, 'JOKER-1'),
+        makeCard('S', 9, 'S-9'),
+        makeCard('H', 4, 'H-4'),
+        makeCard('C', 13, 'C-13'),
+        makeCard('D', 2, 'D-2')
+      ]
+    };
+
+    const CASE_INFO = {
+      TWO_JOKERS: { title: '情况一：有两张王', badgeClass: 'badge-amber' },
+      NO_JOKER: { title: '情况二：没有王（抽屉原理 + 13 点环）', badgeClass: 'badge-sky' },
+      ONE_JOKER_REPEAT: { title: '情况三 A：一张王 + 四张普通牌有同花色', badgeClass: 'badge-violet' },
+      ONE_JOKER_DISTINCT: { title: '情况三 B：一张王 + 四张普通牌花色各不相同', badgeClass: 'badge-emerald' }
+    };
+
+    const state = {
+      cards: [...PRESETS.NO_JOKER],
+      optionIdx: 0,
+      step: 0,
+      isPlaying: false,
+      timer: null,
+      speed: 1.0,
+      peekHidden: false,
+      pickerSelected: [],
+      theme: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    };
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('btn-theme').textContent = state.theme === 'dark' ? '☀️ 浅色' : '🌙 深色';
+    }
+
+    // =========================================================================
+    // 3. Card & Stage Rendering
+    // =========================================================================
+    function renderCardEl(card, opts = {}) {
+      const { faceDown = false, highlight = null, badgeText = null, size = 'md', clickable = false, onClick = null, animate = false } = opts;
+      const el = document.createElement('div');
+      el.className = `playing-card ${size === 'sm' ? 'sm' : ''} ${animate ? 'card-enter' : ''} ${clickable ? 'clickable' : ''}`;
+
+      if (faceDown) {
+        el.classList.add('facedown');
+        el.innerHTML = `<div class="facedown-inner"><span style="font-size:20px;">🂠</span><span>暗牌</span></div>`;
+        if (clickable && onClick) el.addEventListener('click', onClick);
+        return el;
+      }
+
+      if (highlight === 'primary') el.classList.add('hl-primary');
+      else if (highlight === 'amber') el.classList.add('hl-amber');
+      else if (highlight === 'emerald') el.classList.add('hl-emerald');
+
+      if (card.isJoker) {
+        el.innerHTML = `
+          <div class="joker-label">JOKER</div>
+          <div class="card-center">🃏</div>
+          <div class="joker-label" style="text-align:right;">王</div>
+        `;
+      } else {
+        const s = SUIT_MAP[card.suit];
+        const colorCls = s.isRed ? 'suit-red' : 'suit-dark';
+        el.innerHTML = `
+          <div class="card-corner ${colorCls}">
+            <span>${RANK_LABELS[card.rank]}</span>
+            <span style="font-size:12px;">${s.symbol}</span>
+          </div>
+          <div class="card-center ${colorCls}">${s.symbol}</div>
+          <div class="card-corner bottom ${colorCls}">
+            <span>${RANK_LABELS[card.rank]}</span>
+            <span style="font-size:12px;">${s.symbol}</span>
+          </div>
+        `;
+      }
+
+      if (badgeText) {
+        const badge = document.createElement('div');
+        badge.className = 'card-badge';
+        badge.textContent = badgeText;
+        el.appendChild(badge);
+      }
+
+      if (clickable && onClick) el.addEventListener('click', onClick);
+      return el;
+    }
+
+    function renderStepNarrative(enc, dec) {
+      const badge = document.getElementById('case-badge');
+      const info = CASE_INFO[enc.caseType];
+      badge.className = `case-badge ${info.badgeClass}`;
+      badge.textContent = info.title;
+      document.getElementById('step-indicator').textContent = `Step ${state.step + 1} / 5`;
+
+      const titleEl = document.getElementById('narration-title');
+      const descEl = document.getElementById('narration-desc');
+      const hintEl = document.getElementById('interactive-hint');
+      hintEl.classList.add('hidden');
+      hintEl.innerHTML = '';
+
+      const step = state.step;
+      if (step === 0) {
+        titleEl.textContent = '第 1 步：抽出 5 张牌，判断所属分支';
+        if (enc.caseType === 'TWO_JOKERS') descEl.textContent = '这 5 张牌里包含了全部 2 张 JOKER 和 3 张普通牌。这是最简单的一种情况。';
+        else if (enc.caseType === 'NO_JOKER') descEl.textContent = '这 5 张牌里没有王。因为只有 4 种花色，根据抽屉原理，至少有两张牌花色相同！';
+        else if (enc.caseType === 'ONE_JOKER_REPEAT') descEl.textContent = '5 张牌里有 1 张王，剩下的 4 张普通牌中存在相同花色（两张以上同花）。';
+        else descEl.textContent = '5 张牌里有 1 张王，且剩下的 4 张普通牌恰为 ♠ ♥ ♣ ♦ 四种不同花色。';
+      } else if (step === 1) {
+        titleEl.textContent = '第 2 步：hanbooks 选择暗牌与编码方式';
+        if (enc.caseType === 'TWO_JOKERS') {
+          descEl.textContent = '决定把一张 JOKER 藏起来，把另一张 JOKER 放在展示区的第 [1] 位，其余 3 张普通牌任意跟在后面。';
+        } else if (enc.caseType === 'NO_JOKER') {
+          const { A, B, d, otherD } = enc.meta;
+          descEl.innerHTML = `找到同花色牌对：<strong>${cardLabel(A)}</strong> 与 <strong>${cardLabel(B)}</strong>。在 13 点环上顺时针距离分别为 <strong>${d}</strong> 和 <strong>${otherD}</strong>。取不超过 6 的方向：从 <strong>${cardLabel(A)}</strong> 出发走 <strong>d = ${d}</strong> 步到达 <strong>${cardLabel(B)}</strong>。于是藏起 <strong>${cardLabel(B)}</strong>，把 <strong>${cardLabel(A)}</strong> 放第 [1] 位，后 3 张排列编码 d=${d}。`;
+          if (enc.meta.pairs.length > 1) {
+            hintEl.classList.remove('hidden');
+            hintEl.innerHTML = `💡 当前手牌有 <strong>${enc.meta.pairs.length}</strong> 对同花色牌，可 <button id="btn-switch-pair" class="btn-link">点击切换另一对</button> 观察编码变化。`;
+            document.getElementById('btn-switch-pair').addEventListener('click', () => { state.optionIdx++; renderAll(); });
+          }
+        } else if (enc.caseType === 'ONE_JOKER_REPEAT') {
+          const { A, B, d } = enc.meta;
+          descEl.innerHTML = `策略是<strong>「藏起王，4 张普通牌全展示」</strong>！同花色牌对为 <strong>${cardLabel(A)}</strong> 和 <strong>${cardLabel(B)}</strong> (d=${d})。将 <strong>${cardLabel(A)}</strong> 放第 [1] 位，把包含 <strong>${cardLabel(B)}</strong> 在内的其余 3 张普通牌按规则排成第 ${d} 种顺序。`;
+          if (enc.meta.pairs.length > 1) {
+            hintEl.classList.remove('hidden');
+            hintEl.innerHTML = `💡 当前普通牌有 <strong>${enc.meta.pairs.length}</strong> 对同花色牌，可 <button id="btn-switch-pair" class="btn-link">点击切换另一对</button> 观察碰撞信号。`;
+            document.getElementById('btn-switch-pair').addEventListener('click', () => { state.optionIdx++; renderAll(); });
+          }
+        } else {
+          const { jokerSlot1Based, permIdx } = enc.meta;
+          descEl.innerHTML = `藏起其中一张普通牌 <strong>${cardLabel(enc.hidden)}</strong>，展示「王 + 另 3 张不同花色牌」。王不放第 [1] 位，利用其余 18 种排列做满射：将王放在第 <strong>[${jokerSlot1Based}]</strong> 位，3 张普通牌排成第 <strong>${permIdx}</strong> 种顺序，精确编码点数 <strong>${enc.hidden.rank}</strong>。`;
+          hintEl.classList.remove('hidden');
+          hintEl.textContent = '👆 提示：点击下方任意一张普通牌，可以切换藏起哪一张并实时重算编码！';
+        }
+      } else if (step === 2) {
+        titleEl.textContent = '第 3 步：藏起 1 张暗牌，将 4 张牌按编码顺序摆出';
+        descEl.innerHTML = `暗牌（<strong>${state.peekHidden ? cardFullLabel(enc.hidden) : '已隐藏'}</strong>）放入暗槽；4 张明牌已按编码逻辑摆放在展示位 <code>[1][2][3][4]</code>，交给 Cd5 查看。`;
+      } else if (step === 3) {
+        titleEl.textContent = '第 4 步：Cd5 观察 4 张展示牌并逐步反推';
+        descEl.textContent = 'Cd5 只能看到展示位 [1][2][3][4] 的牌面和顺序，顺着统一的判别逻辑即可唯一还原暗牌。';
+      } else {
+        titleEl.textContent = '第 5 步：揭晓暗牌，验证 100% 命中！';
+        descEl.innerHTML = `翻开暗牌 <strong>${cardFullLabel(enc.hidden)}</strong>，与 Cd5 的推理结果 <strong>${cardFullLabel(dec.guess)}</strong> 完全一致！`;
+      }
+    }
+
+    function renderCardStage(enc, dec) {
+      const handSection = document.getElementById('stage-hand-section');
+      const handCardsEl = document.getElementById('hand-cards');
+      const handLabel = document.getElementById('hand-label');
+      const handSublabel = document.getElementById('hand-sublabel');
+      const tableSection = document.getElementById('stage-table-section');
+      const decodeSection = document.getElementById('stage-decode-section');
+
+      handCardsEl.innerHTML = '';
+
+      if (state.step <= 1) {
+        handSection.classList.remove('hidden');
+        handLabel.textContent = state.step === 0 ? '抽出的 5 张牌' : 'hanbooks 标记角色';
+        handSublabel.textContent = state.step === 1 && enc.caseType === 'ONE_JOKER_DISTINCT' ? '点击普通牌可切换藏牌' : '';
+
+        state.cards.forEach(c => {
+          let highlight = null, badgeText = null, clickable = false, onClick = null;
+          if (state.step === 1) {
+            if (enc.caseType === 'TWO_JOKERS') {
+              if (c.uid === enc.hidden.uid) { highlight = 'amber'; badgeText = '藏起'; }
+              else if (c.isJoker) { highlight = 'primary'; badgeText = '放第[1]位'; }
+            } else if (enc.caseType === 'NO_JOKER') {
+              if (c.uid === enc.meta.A.uid) { highlight = 'primary'; badgeText = '基准 A'; }
+              else if (c.uid === enc.meta.B.uid) { highlight = 'amber'; badgeText = `藏起 B (d=${enc.meta.d})`; }
+              else { badgeText = '编码位'; }
+            } else if (enc.caseType === 'ONE_JOKER_REPEAT') {
+              if (c.isJoker) { highlight = 'amber'; badgeText = '藏起王'; }
+              else if (c.uid === enc.meta.A.uid) { highlight = 'primary'; badgeText = '基准 A'; }
+              else if (c.uid === enc.meta.B.uid) { highlight = 'emerald'; badgeText = '留在明牌 B'; }
+            } else if (enc.caseType === 'ONE_JOKER_DISTINCT') {
+              if (c.uid === enc.hidden.uid) { highlight = 'amber'; badgeText = '藏起 X'; }
+              else if (c.isJoker) { highlight = 'primary'; badgeText = `放第[${enc.meta.jokerSlot1Based}]位`; }
+              if (!c.isJoker) {
+                clickable = true;
+                onClick = () => {
+                  const idx = enc.meta.sortedNormals.findIndex(n => n.uid === c.uid);
+                  if (idx >= 0) { state.optionIdx = idx; renderAll(); }
+                };
+              }
+            }
+          }
+          handCardsEl.appendChild(renderCardEl(c, { highlight, badgeText, clickable, onClick, animate: true }));
+        });
+      } else {
+        handSection.classList.add('hidden');
+      }
+
+      if (state.step >= 2) {
+        tableSection.classList.remove('hidden');
+        const hiddenSlot = document.getElementById('hidden-slot');
+        const hiddenCaption = document.getElementById('hidden-caption');
+        hiddenSlot.innerHTML = '';
+
+        const showFace = state.step === 4 || state.peekHidden;
+        hiddenSlot.appendChild(renderCardEl(enc.hidden, {
+          faceDown: !showFace,
+          highlight: showFace ? 'amber' : null,
+          badgeText: state.step === 4 ? '揭晓暗牌' : null,
+          animate: true
+        }));
+        hiddenCaption.textContent = showFace ? cardLabel(enc.hidden) : 'Cd5 不可见';
+        document.getElementById('order-rule-tag').textContent = enc.meta.orderTag || '';
+
+        const shownSlots = document.getElementById('shown-slots');
+        shownSlots.innerHTML = '';
+        enc.shown.forEach((c, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'slot-col';
+
+          const posLabel = document.createElement('span');
+          posLabel.className = 'slot-idx';
+          posLabel.textContent = `[${idx + 1}]`;
+          wrap.appendChild(posLabel);
+
+          let highlight = null, badge = null;
+          if ((enc.caseType === 'NO_JOKER' || enc.caseType === 'ONE_JOKER_REPEAT') && idx === 0) {
+            highlight = 'primary'; badge = '基准 A';
+          } else if (enc.caseType === 'ONE_JOKER_REPEAT' && c.uid === enc.meta.B.uid && state.step >= 3) {
+            highlight = 'emerald'; badge = '碰撞 B\'!';
+          } else if (c.isJoker) {
+            highlight = 'primary'; badge = idx === 0 ? '首位王' : `王在[${idx + 1}]`;
+          }
+
+          wrap.appendChild(renderCardEl(c, { highlight, badgeText: badge, animate: true }));
+
+          const roleNote = document.createElement('span');
+          roleNote.className = 'slot-note';
+          if (enc.caseType === 'NO_JOKER' || enc.caseType === 'ONE_JOKER_REPEAT') {
+            if (idx === 0) roleNote.textContent = '基准点数';
+            else roleNote.textContent = ['小 S', '中 M', '大 L'][enc.meta.sorted3.findIndex(s => s.uid === c.uid)];
+          } else if (enc.caseType === 'ONE_JOKER_DISTINCT') {
+            if (c.isJoker) roleNote.textContent = '定高位';
+            else roleNote.textContent = ['小 S', '中 M', '大 L'][enc.meta.sorted3.findIndex(s => s.uid === c.uid)];
+          } else {
+            roleNote.textContent = idx === 0 ? '信号牌' : '任意普通牌';
+          }
+          wrap.appendChild(roleNote);
+          shownSlots.appendChild(wrap);
+        });
+      } else {
+        tableSection.classList.add('hidden');
+      }
+
+      if (state.step >= 3) {
+        decodeSection.classList.remove('hidden');
+        const list = document.getElementById('decode-steps-list');
+        list.innerHTML = '';
+        dec.steps.forEach((st, i) => {
+          const row = document.createElement('div');
+          row.className = `decode-item card-enter ${st.warn ? 'warn' : ''}`;
+          row.style.animationDelay = `${i * 75}ms`;
+          row.innerHTML = `<span style="font-family:monospace;color:var(--primary);font-weight:700;margin-right:6px;">${i + 1}.</span>${st.text}`;
+          list.appendChild(row);
+        });
+
+        document.getElementById('decode-status-badge').textContent = state.step === 4 ? '已核对一致' : '推理完成';
+        document.getElementById('decode-result-bar').classList.remove('hidden');
+        const guessPill = document.getElementById('cd5-guess-pill');
+        guessPill.innerHTML = '';
+        guessPill.appendChild(renderCardEl(dec.guess, { size: 'sm', highlight: 'emerald' }));
+
+        const verifyBadge = document.getElementById('verify-badge');
+        if (state.step === 4) {
+          verifyBadge.classList.remove('hidden');
+          const match = sameCardIdentity(enc.hidden, dec.guess);
+          verifyBadge.className = `verify-pill ${match ? 'verify-ok' : 'verify-fail'}`;
+          verifyBadge.textContent = match ? '✅ 底牌完全吻合！' : '❌ 不匹配';
+        } else {
+          verifyBadge.classList.add('hidden');
+        }
+      } else {
+        decodeSection.classList.add('hidden');
+      }
+
+      // Update Protocol I/O Mirror
+      const ioEl = document.getElementById('io-mirror');
+      const inStr = state.cards.map(cardProtocolStr).join(' ');
+      const hanStr = `${cardProtocolStr(enc.hidden)} ${enc.shown.map(cardProtocolStr).join(' ')}`;
+      const cd5InStr = enc.shown.map(cardProtocolStr).join(' ');
+      const cd5OutStr = cardProtocolStr(dec.guess);
+      ioEl.innerHTML = `
+        <div class="io-row"><span class="io-key">发牌输入 (5张):</span><span>${inStr}</span></div>
+        <div class="io-row"><span class="io-key">hanbooks 输出:</span><span>${state.step >= 2 ? hanStr : '（第 3 步生成）'}</span></div>
+        <div class="io-row"><span class="io-key">Cd5 收到 / 作答:</span><span>${state.step >= 3 ? `${cd5InStr}  ⇒  <strong>${cd5OutStr}</strong>` : '（第 4 步解码）'}</span></div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. Right Panel Visualizers
+    // =========================================================================
+    function build13CycleSVG(A, B, d, otherD, isRepeatCollision) {
+      const cx = 135, cy = 135, r = 98;
+      const nodes = [];
+      for (let k = 1; k <= 13; k++) {
+        const angle = (-Math.PI / 2) + ((k - 1) / 13) * Math.PI * 2;
+        nodes.push({ k, x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+      }
+
+      function arcPath(startRank, steps, radius) {
+        const a1 = (-Math.PI / 2) + ((startRank - 1) / 13) * Math.PI * 2;
+        const a2 = a1 + (steps / 13) * Math.PI * 2;
+        const x1 = cx + radius * Math.cos(a1), y1 = cy + radius * Math.sin(a1);
+        const x2 = cx + radius * Math.cos(a2), y2 = cy + radius * Math.sin(a2);
+        const largeArc = steps > 6.5 ? 1 : 0;
+        return `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${radius} ${radius} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      }
+
+      const shortArc = arcPath(A.rank, d, 72);
+      const longArc = arcPath(B.rank, otherD, 72);
+      const midShort = (-Math.PI / 2) + ((A.rank - 1 + d / 2) / 13) * Math.PI * 2;
+      const midLong = (-Math.PI / 2) + ((B.rank - 1 + otherD / 2) / 13) * Math.PI * 2;
+      const sx = cx + 52 * Math.cos(midShort), sy = cy + 52 * Math.sin(midShort);
+      const lx = cx + 52 * Math.cos(midLong), ly = cy + 52 * Math.sin(midLong);
+      const suitSym = SUIT_MAP[A.suit].symbol;
+
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <svg viewBox="0 0 270 270" style="width:100%;max-width:255px;height:auto;overflow:visible;">
+            <defs>
+              <marker id="arrow-short" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--primary)" />
+              </marker>
+              <marker id="arrow-long" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+                <path d="M 0 1 L 8 5 L 0 9 z" fill="var(--muted-fg)" />
+              </marker>
+            </defs>
+
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="3 3" />
+            <path d="${longArc}" fill="none" stroke="var(--muted-fg)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.5" marker-end="url(#arrow-long)" />
+            <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="11" fill="var(--muted-fg)">${otherD}</text>
+
+            <path d="${shortArc}" fill="none" stroke="var(--primary)" stroke-width="3" marker-end="url(#arrow-short)" />
+            <text x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="bold" fill="var(--primary)">d=${d}≤6</text>
+
+            <text x="${cx}" y="${cy - 8}" text-anchor="middle" font-size="12" font-weight="bold" fill="var(--fg)">${suitSym} 13 点环</text>
+            <text x="${cx}" y="${cy + 10}" text-anchor="middle" font-size="11" fill="var(--muted-fg)">${d} + ${otherD} = 13</text>
+
+            ${nodes.map(n => {
+              const isA = n.k === A.rank;
+              const isB = n.k === B.rank;
+              const fill = isA ? 'var(--primary)' : isB ? (isRepeatCollision ? 'var(--emerald)' : 'var(--amber)') : 'var(--bg)';
+              const stroke = isA ? 'var(--primary)' : isB ? (isRepeatCollision ? 'var(--emerald)' : 'var(--amber)') : 'var(--border)';
+              const textFill = (isA || isB) ? '#ffffff' : 'var(--fg)';
+              const radius = (isA || isB) ? 14 : 11;
+              return `
+                <g>
+                  <circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />
+                  <text x="${n.x.toFixed(1)}" y="${n.y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="${(isA || isB) ? 'bold' : 'normal'}" fill="${textFill}">${RANK_LABELS[n.k]}</text>
+                </g>
+              `;
+            }).join('')}
+          </svg>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px;margin-top:4px;">
+            <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:9999px;background:var(--primary);display:inline-block;"></span>A = ${cardLabel(A)} (放首位)</span>
+            <span style="display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:9999px;background:${isRepeatCollision ? 'var(--emerald)' : 'var(--amber)'};display:inline-block;"></span>B = ${cardLabel(B)} (${isRepeatCollision ? '留在展示牌触发碰撞' : '藏起'})</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildPerm3Table(activeD, labelPrefix = 'd') {
+      return `
+        <div class="divider-top">
+          <div style="font-size:12px;font-weight:600;color:var(--muted-fg);">3! = 6 种排列编码表（小 S &lt; 中 M &lt; 大 L）</div>
+          <div class="perm-grid">
+            ${PERM_LABELS.map((lbl, idx) => {
+              const dVal = idx + 1;
+              return `
+                <div class="perm-cell ${dVal === activeD ? 'active' : ''}">
+                  <span style="font-family:monospace;">${labelPrefix}=${dVal}</span>
+                  <span>${lbl}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSurjectionGrid(activeJokerSlot, activePermIdx) {
+      const slots = [
+        { slot: 1, title: '王在第 [1] 位 (6 种)', disabled: true, note: '禁止使用！留给「两张王」情况' },
+        { slot: 2, title: '王在第 [2] 位 (第 1~6 项)', base: 0 },
+        { slot: 3, title: '王在第 [3] 位 (第 7~12 项)', base: 6 },
+        { slot: 4, title: '王在第 [4] 位 (第 13~18 项)', base: 12 },
+      ];
+      return `
+        <div style="font-size:12.5px;color:var(--muted-fg);line-height:1.55;">
+          4 张展示牌共有 <code>4! = 24</code> 种顺序。排除王在首位 [1] 的 6 种，剩余 <strong style="color:var(--fg);">18 种</strong> 满射覆盖点数 <strong style="color:var(--fg);">1 ~ 13</strong>（18 ≥ 13）。
+        </div>
+        ${slots.map(s => {
+          if (s.disabled) {
+            return `
+              <div class="surj-slot-box" style="border-style:dashed;opacity:0.65;display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                <strong>${s.title}</strong>
+                <span style="color:var(--rose);font-weight:600;">${s.note}</span>
+              </div>
+            `;
+          }
+          return `
+            <div class="surj-slot-box">
+              <div style="font-size:12px;font-weight:600;color:var(--muted-fg);">${s.title}</div>
+              <div class="surj-6">
+                ${[1, 2, 3, 4, 5, 6].map(p => {
+                  const code = s.base + p;
+                  const isRank = code <= 13;
+                  const isActive = s.slot === activeJokerSlot && p === activePermIdx;
+                  return `<div class="surj-cell ${isActive ? 'active' : isRank ? '' : 'spare'}">${isRank ? RANK_LABELS[code] : '余'}</div>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderGadgets(enc, dec) {
+      const title = document.getElementById('gadget-title');
+      const sub = document.getElementById('gadget-subtitle');
+      const body = document.getElementById('gadget-body');
+
+      if (enc.caseType === 'TWO_JOKERS') {
+        title.textContent = '首位王独占信号';
+        sub.textContent = '无需排列编码';
+        body.innerHTML = `
+          <div style="padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;line-height:1.6;">
+            <div style="font-weight:700;margin-bottom:6px;">为什么看到第 [1] 位是 JOKER 就能直接猜王？</div>
+            <ul style="margin:0;padding-left:18px;color:var(--muted-fg);">
+              <li><strong style="color:var(--fg);">情况一（两张王）：</strong>唯一会把 JOKER 放在第 <code>[1]</code> 位。</li>
+              <li><strong style="color:var(--fg);">情况二（没有王）：</strong>手牌没有王，展示牌不可能有王。</li>
+              <li><strong style="color:var(--fg);">情况三 A（一王+同花）：</strong>把王藏起来，展示 4 张没有王。</li>
+              <li><strong style="color:var(--fg);">情况三 B（一王+异花）：</strong>特意规定王<strong>不放第 [1] 位</strong>（只用后 3 位的 18 种排列）。</li>
+            </ul>
+            <div style="margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--amber-soft);color:var(--amber);font-weight:600;">
+              结论：第 [1] 位出现 JOKER ⇔ 必为「两张王」，底牌必是另一张 JOKER！
+            </div>
+          </div>
+        `;
+      } else if (enc.caseType === 'NO_JOKER' || enc.caseType === 'ONE_JOKER_REPEAT') {
+        const isCol = enc.caseType === 'ONE_JOKER_REPEAT';
+        title.textContent = isCol ? '13 点环 + 碰撞信号' : '13 点环编码（抽屉原理）';
+        sub.textContent = isCol ? '藏王 · B 留明牌触发碰撞' : '藏 B · 3! 编码距离 d';
+        body.innerHTML = build13CycleSVG(enc.meta.A, enc.meta.B, enc.meta.d, enc.meta.otherD, isCol) + buildPerm3Table(enc.meta.d, 'd');
+      } else {
+        title.textContent = '18 种排列 → 13 个点数满射表';
+        sub.textContent = '4! - 3! = 18 ≥ 13';
+        body.innerHTML = buildSurjectionGrid(enc.meta.jokerSlot1Based, enc.meta.permIdx) + buildPerm3Table(enc.meta.permIdx, '序');
+      }
+
+      const treeEl = document.getElementById('decision-tree');
+      const branches = [
+        { id: 'TWO_JOKERS', cond: '① 第 [1] 位是 JOKER？', res: '是 → 底牌 = JOKER（两张王）' },
+        { id: 'ONE_JOKER_DISTINCT', cond: '② 第 [2..4] 位有 JOKER？', res: '是 → 缺的花色 + 18→13 查点数（一王异花）' },
+        { id: 'NO_JOKER', cond: '③ 无王，算出 B\' = A + d 不在展示牌中？', res: '是 → 底牌 = B\'（无王标准环）' },
+        { id: 'ONE_JOKER_REPEAT', cond: '④ 无王，但 B\' = A + d 已在展示牌中！', res: '碰撞 → 底牌 = JOKER（一王同花）' }
+      ];
+      treeEl.innerHTML = branches.map(b => {
+        const active = b.id === dec.branch && state.step >= 3;
+        const preview = b.id === enc.caseType && state.step < 3;
+        return `
+          <div class="tree-branch ${active ? 'active' : preview ? 'preview' : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;">
+              <span>${b.cond}</span>
+              ${active ? '<span style="font-size:11px;padding:1px 7px;border-radius:6px;background:var(--primary);color:var(--primary-fg);">当前命中</span>' : ''}
+            </div>
+            <div style="margin-top:3px;${active ? 'color:var(--primary);font-weight:600;' : ''}">${b.res}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderControls(enc) {
+      document.querySelectorAll('.case-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.case === enc.caseType);
+      });
+
+      document.querySelectorAll('#stepper .step-pill').forEach(btn => {
+        const s = Number(btn.dataset.step);
+        const dot = btn.querySelector('.step-dot');
+        btn.classList.toggle('active', s === state.step);
+        dot.className = 'step-dot' + (s === state.step ? ' active' : s < state.step ? ' done' : '');
+      });
+
+      document.getElementById('btn-play').textContent = state.isPlaying ? '⏸ 暂停' : (state.step === 4 ? '🔄 重播' : '▶ 播放');
+      document.getElementById('btn-prev').disabled = state.step === 0;
+      document.getElementById('btn-next').disabled = state.step === 4;
+      document.getElementById('btn-peek').textContent = state.peekHidden ? '👁️ 偷看暗牌：开' : '👁️ 偷看暗牌：关';
+    }
+
+    function renderAll() {
+      const enc = encodeHand(state.cards, state.optionIdx);
+      const dec = decodeShown(enc.shown);
+      renderControls(enc);
+      renderStepNarrative(enc, dec);
+      renderCardStage(enc, dec);
+      renderGadgets(enc, dec);
+    }
+
+    // =========================================================================
+    // 5. Playback, Randomizer, Picker & Theme Toggle
+    // =========================================================================
+    function stopPlayback() {
+      state.isPlaying = false;
+      if (state.timer) { clearInterval(state.timer); state.timer = null; }
+      renderAll();
+    }
+
+    function startPlayback() {
+      if (state.step === 4) state.step = 0;
+      state.isPlaying = true;
+      renderAll();
+      if (state.timer) clearInterval(state.timer);
+      const delay = Math.round(2400 / state.speed);
+      state.timer = setInterval(() => {
+        if (state.step < 4) { state.step++; renderAll(); }
+        else stopPlayback();
+      }, delay);
+    }
+
+    function renderPickerGrid() {
+      const grid = document.getElementById('picker-grid');
+      const deck = buildFullDeck();
+      const selectedUids = new Set(state.pickerSelected.map(c => c.uid));
+
+      document.getElementById('picker-count').textContent = state.pickerSelected.length;
+      document.getElementById('btn-picker-apply').disabled = state.pickerSelected.length !== 5;
+
+      const groups = [
+        { label: '♠ 黑桃', items: deck.filter(c => c.suit === 'S') },
+        { label: '♥ 红桃', items: deck.filter(c => c.suit === 'H') },
+        { label: '♣ 梅花', items: deck.filter(c => c.suit === 'C') },
+        { label: '♦ 方块', items: deck.filter(c => c.suit === 'D') },
+        { label: '🃏 双王', items: deck.filter(c => c.isJoker) },
+      ];
+
+      grid.innerHTML = '';
+      groups.forEach(g => {
+        const row = document.createElement('div');
+        row.className = 'picker-row';
+        const lbl = document.createElement('span');
+        lbl.className = 'picker-suit-label';
+        lbl.textContent = g.label;
+        row.appendChild(lbl);
+
+        g.items.forEach(c => {
+          const isSel = selectedUids.has(c.uid);
+          const btn = document.createElement('button');
+          btn.className = `pick-chip ${isSel ? 'selected' : ''}`;
+          btn.textContent = c.isJoker ? (c.uid === 'JOKER-1' ? '王1' : '王2') : RANK_LABELS[c.rank];
+          btn.addEventListener('click', () => {
+            if (isSel) state.pickerSelected = state.pickerSelected.filter(x => x.uid !== c.uid);
+            else if (state.pickerSelected.length < 5) state.pickerSelected.push(c);
+            renderPickerGrid();
+          });
+          row.appendChild(btn);
+        });
+        grid.appendChild(row);
+      });
+    }
+
+    document.querySelectorAll('.case-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopPlayback();
+        state.cards = [...PRESETS[btn.dataset.case]];
+        state.optionIdx = 0;
+        state.step = 0;
+        renderAll();
+        startPlayback();
+      });
+    });
+
+    document.querySelectorAll('#stepper .step-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopPlayback();
+        state.step = Number(btn.dataset.step);
+        renderAll();
+      });
+    });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (state.isPlaying) stopPlayback();
+      else startPlayback();
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      stopPlayback();
+      if (state.step > 0) { state.step--; renderAll(); }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      stopPlayback();
+      if (state.step < 4) { state.step++; renderAll(); }
+    });
+
+    document.getElementById('btn-speed').addEventListener('click', e => {
+      state.speed = state.speed === 1.0 ? 1.5 : state.speed === 1.5 ? 2.0 : 1.0;
+      e.target.textContent = `${state.speed.toFixed(1)}x`;
+      if (state.isPlaying) startPlayback();
+    });
+
+    document.getElementById('btn-peek').addEventListener('click', () => {
+      state.peekHidden = !state.peekHidden;
+      renderAll();
+    });
+
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    });
+
+    document.getElementById('btn-random').addEventListener('click', () => {
+      stopPlayback();
+      const deck = buildFullDeck();
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      state.cards = deck.slice(0, 5);
+      state.optionIdx = 0;
+      state.step = 0;
+      renderAll();
+      startPlayback();
+    });
+
+    document.getElementById('btn-custom-toggle').addEventListener('click', () => {
+      const panel = document.getElementById('custom-picker');
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden')) {
+        state.pickerSelected = [...state.cards];
+        document.getElementById('paste-input').value = state.cards.map(cardProtocolStr).join(' ');
+        document.getElementById('paste-err').textContent = '';
+        renderPickerGrid();
+      }
+    });
+
+    document.getElementById('btn-picker-close').addEventListener('click', () => {
+      document.getElementById('custom-picker').classList.add('hidden');
+    });
+
+    document.getElementById('btn-picker-clear').addEventListener('click', () => {
+      state.pickerSelected = [];
+      renderPickerGrid();
+    });
+
+    document.getElementById('btn-picker-apply').addEventListener('click', () => {
+      if (state.pickerSelected.length === 5) {
+        stopPlayback();
+        state.cards = [...state.pickerSelected];
+        state.optionIdx = 0;
+        state.step = 0;
+        document.getElementById('custom-picker').classList.add('hidden');
+        renderAll();
+        startPlayback();
+      }
+    });
+
+    document.getElementById('btn-paste-apply').addEventListener('click', () => {
+      const res = parseHandString(document.getElementById('paste-input').value);
+      const errEl = document.getElementById('paste-err');
+      if (res.err) {
+        errEl.textContent = res.err;
+        return;
+      }
+      errEl.textContent = '';
+      stopPlayback();
+      state.cards = res.cards;
+      state.optionIdx = 0;
+      state.step = 0;
+      document.getElementById('custom-picker').classList.add('hidden');
+      renderAll();
+      startPlayback();
+    });
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
